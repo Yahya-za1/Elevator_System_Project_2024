@@ -1,0 +1,13 @@
+public class Main {
+    public static void main(String[] args) {
+        SchedulerSubsystem scheduler = new SchedulerSubsystem();
+        FloorSubsystem floor = new FloorSubsystem(scheduler,"TestInput.txt");
+        ElevatorSubsystem elevator = new ElevatorSubsystem(scheduler);
+
+        Thread floorThread = new Thread(floor);
+        Thread elevatorThread = new Thread(elevator);
+        
+        floorThread.start();
+        elevatorThread.start();
+    }
+}

@@ -1,0 +1,5 @@
+5:29, Floor 1, Up
+5:30, Floor6, Button 3
+5:31, Floor 3, Down
+5:32, Floor 2, Up
+5:33, Floor8, Button 5

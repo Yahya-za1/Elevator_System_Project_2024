@@ -19,5 +19,12 @@
 1. Run the program with a test input file: `TestInput.txt`
 2. Validate that the communication between Floor and Elevator subsystems works as expected.
 
-Note: The testFile has also been included in the repository 
+Note: The testFile has also been included in the repository
 
+## Breakdown of Responsibilities
+
+Safiullah Rattar: ElevatorSubsystem.java, SchedulerSubsystem.java 
+Salim Habbal: Main.java, UML Sequence Diagram 
+Tyler Justus: FloorSubsystem.java, TestInput.txt
+Viraj Patel: TestElevatorSubsystem.java, README.txt
+Yahya Al Khateeb: UML Class Diagram, Event.java

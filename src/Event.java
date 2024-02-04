@@ -1,4 +1,6 @@
-
+/**
+ * The inputted events are stored as Event
+ */
 public class Event {
 
     String eventString;

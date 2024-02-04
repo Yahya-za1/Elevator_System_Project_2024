@@ -1,3 +1,6 @@
+/**
+ * ElevatorSubsystem is the class for the elevator subsystem thread
+ */
 public class ElevatorSubsystem implements Runnable {
     private SchedulerSubsystem scheduler;
 

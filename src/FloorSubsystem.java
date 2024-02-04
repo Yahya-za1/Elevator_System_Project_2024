@@ -5,6 +5,10 @@ import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
+/**
+ * FloorSubsystem is the class for the floor subsystem thread
+ * It is responsible for reading the input
+ */
 public class FloorSubsystem implements Runnable {
     private SchedulerSubsystem scheduler;
 
@@ -18,6 +22,7 @@ public class FloorSubsystem implements Runnable {
 
         ArrayList<String> lines = new ArrayList<>();
 
+        // Read the events from the input file
         try (Scanner scanner = new Scanner(file)) {
             while (scanner.hasNextLine() && events.size()<10) {
                 String line = scanner.nextLine();
@@ -31,6 +36,11 @@ public class FloorSubsystem implements Runnable {
 
     }
 
+    /**
+     * Return the next event and remove it from the queue
+     *
+     * @return event
+     */
     public Event getEvent(){
        if(!events.isEmpty()){
            return events.remove(0);

@@ -1,10 +1,23 @@
+import java.util.ArrayList;
+
 /**
  * SchedulerSubsystem is the class for the scheduler subsystem thread
  * It contains the synchronized methods and communicates between the floor and elevator subsystems
  */
 public class SchedulerSubsystem extends Thread {
     private Event floorRequest;
-    private Event elevatorResponse;
+    private int elevatorResponse;
+
+    // Define states for the scheduler subsystem
+    private enum SchedulerState {
+        IDLE,
+        PROCESSING
+    }
+    private SchedulerState state;
+
+    public SchedulerSubsystem() {
+        state = SchedulerState.IDLE; // Initialize the scheduler state
+    }
 
     /**
      * Send a floor request to the scheduler
@@ -12,9 +25,10 @@ public class SchedulerSubsystem extends Thread {
      * @param request - The request
      */
     public synchronized void sendFloorRequest(Event request) {
+        state = SchedulerState.PROCESSING;
         this.floorRequest = request;
         System.out.println("FloorSubsystem sent request to Scheduler: " + request.toString());
-        notify(); // Notify the scheduler that a new request is available
+        notifyAll(); // Notify the elevator that a new request is available
     }
 
     /**
@@ -22,28 +36,29 @@ public class SchedulerSubsystem extends Thread {
      *
      * @return elevator response
      */
-    public synchronized Event receiveFloorResponse() {
-        while (elevatorResponse == null) {
+    public synchronized int receiveFloorResponse() {
+        while (elevatorResponse == 0) {
             try {
                 wait(); // Wait for elevator response
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }
         }
-        Event response = elevatorResponse;
-        elevatorResponse = null;
+        int response = elevatorResponse;
+        elevatorResponse = 0;
         return response;
     }
 
     /**
      * Send an elevator response to the scheduler
      *
-     * @param response - The response
+     * @param response - The floor the elevator arrived at
      */
-    public synchronized void sendElevatorResponse(Event response) {
+    public synchronized void sendElevatorResponse(int response) {
+        state = SchedulerState.IDLE;
         this.elevatorResponse = response;
-        System.out.println("ElevatorSubsystem sent response to Scheduler: " + response.toString());
-        notify(); // Notify the floor subsystem that a response is available
+        System.out.println("ElevatorSubsystem sent response to Scheduler: Arrived at floor " + response);
+        notifyAll(); // Notify the floor subsystem that a response is available
     }
 
     /**

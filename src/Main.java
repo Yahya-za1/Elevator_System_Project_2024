@@ -1,7 +1,7 @@
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) { 
         SchedulerSubsystem scheduler = new SchedulerSubsystem();
-        FloorSubsystem floor = new FloorSubsystem(scheduler,"TestInput.txt");
+        FloorSubsystem floor = new FloorSubsystem(scheduler,"src/TestInput.txt");
         ElevatorSubsystem elevator = new ElevatorSubsystem(scheduler);
 
         Thread floorThread = new Thread(floor);

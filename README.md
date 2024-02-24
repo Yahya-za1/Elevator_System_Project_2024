@@ -1,4 +1,4 @@
-# Elevator System Project - Iteration 1 - README
+# Elevator System Project - Iteration 2 - README
 
 ## File Names
 
@@ -13,6 +13,7 @@
 
 - UML Class Diagram: Added to Github Repository
 - Sequence Diagrams: Added to Github Repository
+- Sate Machine Diagrams: Added to Github Repository
 
 ## Test Instructions
 
@@ -23,8 +24,8 @@ Note: The testFile has also been included in the repository
 
 ## Breakdown of Responsibilities
 
-- Safiullah Rattar: ElevatorSubsystem.java, SchedulerSubsystem.java 
-- Salim Habbal: Main.java, UML Sequence Diagram 
-- Tyler Justus: FloorSubsystem.java, TestInput.txt
-- Viraj Patel: TestElevatorSubsystem.java, README.txt
-- Yahya Al Khateeb: UML Class Diagram, Event.java
+- Safiullah Rattar: ElevatorSubsystem.java, Event.java 
+- Salim Habbal: README.txt, FloorSubsystem.java
+- Tyler Justus: UML Class Diagram, TestInput.txt
+- Viraj Patel: UML Sequence Diagram, TestElevatorSubsystem.java 
+- Yahya Al Khateeb: SchedulerSubsystem.java, Main.java 

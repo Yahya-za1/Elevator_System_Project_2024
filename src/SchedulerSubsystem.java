@@ -9,11 +9,13 @@ public class SchedulerSubsystem extends Thread {
     private int elevatorResponse;
 
     // Define states for the scheduler subsystem
-    private enum SchedulerState {
+    public enum SchedulerState {
         IDLE,
         PROCESSING
     }
     private SchedulerState state;
+
+    public SchedulerState getSchedulerState() { return state; }
 
     public SchedulerSubsystem() {
         state = SchedulerState.IDLE; // Initialize the scheduler state

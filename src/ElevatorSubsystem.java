@@ -6,7 +6,7 @@ public class ElevatorSubsystem implements Runnable {
     private int currentFloor;
     private int targetFloor;
 
-    private enum ElevatorState {
+    public enum ElevatorState {
         IDLE,
         DOORS_OPEN,
         DOORS_CLOSED,
@@ -14,6 +14,12 @@ public class ElevatorSubsystem implements Runnable {
     }
 
     private ElevatorState state;
+
+    public int getCurrentFloor() { return currentFloor; }
+    public int getTargetFloor() { return targetFloor; }
+    public void setCurrentFloor(int currentFloor) { this.currentFloor = currentFloor; }
+    public void setTargetFloor(int targetFloor) { this.targetFloor = targetFloor; }
+    public ElevatorState getElevatorState() { return state; }
 
     public ElevatorSubsystem(SchedulerSubsystem scheduler) {
         this.scheduler = scheduler;
@@ -25,7 +31,7 @@ public class ElevatorSubsystem implements Runnable {
     /**
      * Move the elevator to the target floor
      */
-    private void moveToDestination() {
+    public void moveToDestination() {
         if (currentFloor != targetFloor) {
             System.out.println("Elevator moving from floor " + currentFloor + " to floor " + targetFloor);
             state = ElevatorState.MOVING;
@@ -44,14 +50,12 @@ public class ElevatorSubsystem implements Runnable {
             currentFloor = targetFloor;
             System.out.println("Elevator has arrived at floor " + currentFloor);
         }
-
-        openDoors();
     }
 
     /**
      * Open and close the doors
      */
-    private void openDoors() {
+    public void openDoors() {
         // Open the doors
         System.out.println("Elevator doors opening now");
         try {
@@ -80,10 +84,12 @@ public class ElevatorSubsystem implements Runnable {
             // Move to the request floor
             targetFloor = request.requestFloor;
             moveToDestination();
+            openDoors();
 
             // Move to the destination floor
             targetFloor = request.destinationFloor;
             moveToDestination();
+            openDoors();
 
             // Send the response to the scheduler
             scheduler.sendElevatorResponse(currentFloor);

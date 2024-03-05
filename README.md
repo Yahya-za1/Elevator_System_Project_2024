@@ -24,8 +24,8 @@ Note: The testFile has also been included in the repository
 
 ## Breakdown of Responsibilities
 
-- Safiullah Rattar: ElevatorSubsystem.java, Event.java 
+- Safiullah Rattar: ElevatorSubsystem.java, SchedulerSubsystem.java  
 - Salim Habbal: Main.java, FloorSubsystem.java
 - Tyler Justus: UML Class Diagram, TestInput.txt, README.txt
 - Viraj Patel: State Machine Diagran, TestElevatorSubsystem.java 
-- Yahya Al Khateeb: UML Sequence Diagram, SchedulerSubsystem.java  
+- Yahya Al Khateeb: UML Sequence Diagram, Event.java 

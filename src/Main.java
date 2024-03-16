@@ -12,8 +12,9 @@ public class Main {
         }
 
         Thread floorThread = new Thread(floor);
+        Thread schedulerThread = new Thread(scheduler);
 
-        scheduler.start();
+        schedulerThread.start();
         floorThread.start();
     }
 }

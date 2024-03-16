@@ -6,8 +6,9 @@ public class Main {
 
         Thread floorThread = new Thread(floor);
         Thread elevatorThread = new Thread(elevator);
+        Thread schedulerThread = new Thread(scheduler);
 
-        scheduler.start();
+        schedulerThread.start();
         floorThread.start();
         elevatorThread.start();
 

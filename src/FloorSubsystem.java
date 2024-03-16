@@ -1,8 +1,9 @@
+import java.io.IOException;
+import java.net.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.util.ArrayList;
 import java.util.Scanner;
 import java.time.LocalTime;
 
@@ -12,28 +13,21 @@ import java.time.LocalTime;
  */
 public class FloorSubsystem implements Runnable {
     private SchedulerSubsystem scheduler;
-
+    private DatagramPacket sendPacket;
+    private DatagramSocket sendSocket;
+    private String filePath;
     public List<Event> events = new ArrayList<Event>(10);
 
     public FloorSubsystem(SchedulerSubsystem scheduler, String path) {
-
         this.scheduler = scheduler;
-        String filePath = path;
-        File file = new File(filePath);
-
-        ArrayList<String> lines = new ArrayList<>();
-
-        // Read the events from the input file
-        try (Scanner scanner = new Scanner(file)) {
-            while (scanner.hasNextLine() && events.size()<10) {
-                String line = scanner.nextLine();
-                Event newEv = parseEvent(line);
-                events.add(newEv);
-            }
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
+        try {
+            sendSocket = new DatagramSocket();
+        } catch (SocketException se) {
+            se.printStackTrace();
+            System.exit(1);
         }
 
+        filePath = path;
     }
 
     /**
@@ -69,23 +63,40 @@ public class FloorSubsystem implements Runnable {
 
     @Override
     public void run() {
+        File file = new File(filePath);
 
-        Event ev = getEvent();
+        ArrayList<String> lines = new ArrayList<>();
 
-        while (ev!=null) {
-            scheduler.sendFloorRequest(ev);
+        // Read the events from the input file
+        try (Scanner scanner = new Scanner(file)) {
+            while (scanner.hasNextLine() && events.size()<10) {
+                String line = scanner.nextLine();
+                byte[] msg = line.getBytes();
 
-            int response = scheduler.receiveFloorResponse();
-            // Simulate displaying response or processing
-            System.out.println("Floor Received response from scheduler: elevator arrived at floor " + response);
+                try {
+                    sendPacket = new DatagramPacket(msg, msg.length, InetAddress.getLocalHost(), 5000);
+                } catch (UnknownHostException e) {
+                    e.printStackTrace();
+                    System.exit(1);
+                }
 
-            try {
-                Thread.sleep(1000); // Simulate time passing
-            } catch (InterruptedException e) {
-                e.printStackTrace();
+                try {
+                    sendSocket.send(sendPacket);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                    System.exit(1);
+                }
+
+                try {
+                    Thread.sleep(1000); // Simulate time passing
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
             }
-            ev = getEvent();
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
         }
-        System.out.println("Finished all events from floor");
+
+        System.out.println("Floor: Finished sending events to scheduler");
     }
 }

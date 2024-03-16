@@ -7,7 +7,7 @@ public class TestSchedulerSubsystem {
     @Test
     public void testSchedulerInitialState() {
         // Create a SchedulerSubsystem instance
-        SchedulerSubsystem scheduler = new SchedulerSubsystem();
+        SchedulerSubsystem scheduler = new SchedulerSubsystem(1);
 
         // Check initial state
         assertEquals(SchedulerSubsystem.SchedulerState.IDLE, scheduler.getSchedulerState());
@@ -16,7 +16,7 @@ public class TestSchedulerSubsystem {
     @Test
     public void testSchedulerStateTransition() {
         // Create a SchedulerSubsystem instance
-        SchedulerSubsystem scheduler = new SchedulerSubsystem();
+        SchedulerSubsystem scheduler = new SchedulerSubsystem(1);
 
         // Send a floor request
         Event event = new Event(LocalTime.now(), 1, 2);

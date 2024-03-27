@@ -2,7 +2,8 @@ import java.io.IOException;
 import java.net.*;
 
 /**
- * ElevatorSubsystem is the class for the elevator subsystem thread
+ * ElevatorSubsystem is the class for the elevator subsystem thread.
+ * It simulates the behavior of an elevator moving between floors and communicates its state back to the Scheduler.
  */
 public class ElevatorSubsystem implements Runnable {
     private int id;
@@ -10,12 +11,14 @@ public class ElevatorSubsystem implements Runnable {
     private SchedulerSubsystem scheduler;
     private int currentFloor;
     private int targetFloor;
+    private boolean movingUp;
 
     public enum ElevatorState {
         IDLE,
         DOORS_OPEN,
         DOORS_CLOSED,
-        MOVING
+        MOVING_UP,
+        MOVING_DOWN
     }
 
     private DatagramPacket sendPacket, receivePacket;
@@ -23,19 +26,14 @@ public class ElevatorSubsystem implements Runnable {
 
     private ElevatorState state;
 
-    public int getCurrentFloor() { return currentFloor; }
-    public int getTargetFloor() { return targetFloor; }
-    public void setCurrentFloor(int currentFloor) { this.currentFloor = currentFloor; }
-    public void setTargetFloor(int targetFloor) { this.targetFloor = targetFloor; }
-    public ElevatorState getElevatorState() { return state; }
-
     public ElevatorSubsystem(SchedulerSubsystem scheduler, int id, int port) {
         this.scheduler = scheduler;
         this.id = id;
         this.port = port;
-        currentFloor = 1;
-        targetFloor = 0;
-        state = ElevatorState.IDLE;
+        this.currentFloor = 1; // Assume all elevators start at floor 1
+        this.targetFloor = 0;
+        this.state = ElevatorState.IDLE;
+        this.movingUp = false;
 
         try {
             sendSocket = new DatagramSocket();
@@ -47,66 +45,61 @@ public class ElevatorSubsystem implements Runnable {
     }
 
     /**
-     * Move the elevator to the target floor
+     * Move the elevator to the target floor and send its new state to the Scheduler.
      */
     public void moveToDestination() {
         if (currentFloor != targetFloor) {
-            System.out.println("Elevator" + id + " moving from floor " + currentFloor + " to floor " + targetFloor);
-            state = ElevatorState.MOVING;
+            System.out.println("Elevator " + id + " moving from floor " + currentFloor + " to floor " + targetFloor);
+            movingUp = currentFloor < targetFloor;
+            state = movingUp ? ElevatorState.MOVING_UP : ElevatorState.MOVING_DOWN;
 
-            // Equation for time between floors
-            int distance =  Math.abs(currentFloor - targetFloor);
-            int timeBetweenFloors = 10828+2096*(distance-1);
-            System.out.println("Elevator" + id + " will arrive in: " + timeBetweenFloors/1000 + " seconds");
+            // Simulate the time it takes to move between floors
             try {
-                Thread.sleep(timeBetweenFloors);
+                Thread.sleep((Math.abs(currentFloor - targetFloor) * 2096 + 10828)/1000); 
             } catch (InterruptedException e) {
                 e.printStackTrace();
                 System.exit(1);
             }
 
             currentFloor = targetFloor;
-            System.out.println("Elevator" + id + " has arrived at floor " + currentFloor);
+            state = ElevatorState.IDLE;
+            System.out.println("Elevator " + id + " has arrived at floor " + currentFloor);
+            sendElevatorStateUpdate();
         }
     }
 
     /**
-     * Open and close the doors
+     * Simulate opening and then closing the elevator doors.
      */
-    public void openDoors() {
-        // Open the doors
-        System.out.println("Elevator" + id + " doors opening now");
-        try {
-            Thread.sleep(5136);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-            System.exit(1);
-        }
+    public void openAndCloseDoors() {
+        System.out.println("Elevator " + id + " doors opening.");
         state = ElevatorState.DOORS_OPEN;
-
-        // Close the doors
-        System.out.println("Elevator" + id + " doors closing now");
         try {
-            Thread.sleep(5136);
+            Thread.sleep(2000); // Simulate door opening time
         } catch (InterruptedException e) {
             e.printStackTrace();
             System.exit(1);
         }
+
+        System.out.println("Elevator " + id + " doors closing.");
         state = ElevatorState.DOORS_CLOSED;
+        try {
+            Thread.sleep(2000); // Simulate door closing time
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+            System.exit(1);
+        }
     }
 
-    public void sendElevatorResponse(){
-        String s = Integer.toString(0);
-        byte[] msg = s.getBytes();
+    /**
+     * Sends an update to the Scheduler about the elevator's current floor and whether it's moving up or down.
+     */
+    public void sendElevatorStateUpdate() {
+        String message = id + "," + currentFloor + "," + (movingUp ? "UP" : "DOWN");
+        byte[] msg = message.getBytes();
 
         try {
-            sendPacket = new DatagramPacket(msg, msg.length, InetAddress.getLocalHost(), 5000);
-        } catch (UnknownHostException e) {
-            e.printStackTrace();
-            System.exit(1);
-        }
-
-        try {
+            sendPacket = new DatagramPacket(msg, msg.length, InetAddress.getLocalHost(), 5000); // Scheduler's port
             sendSocket.send(sendPacket);
         } catch (IOException e) {
             e.printStackTrace();
@@ -115,32 +108,40 @@ public class ElevatorSubsystem implements Runnable {
     }
 
     @Override
-    public void run() {
-        while (true) {
-            byte[] data = new byte[100];
-            receivePacket = new DatagramPacket(data, data.length);
-            System.out.println("Elevator" + id + ": Waiting for Packet.");
-
-            // Receive the packet
-            try {
-                receiveSocket.receive(receivePacket);
-            } catch (IOException e) {
-                e.printStackTrace();
-                System.exit(1);
-            }
-            System.out.println("Elevator" + id + ": Request received.");
-
-            int len = receivePacket.getLength();
-            String received = new String(data, 0, len);
-            targetFloor = Integer.parseInt(received);
-
-            // Move to the request floor
-            moveToDestination();
-            openDoors();
-            state = ElevatorState.IDLE;
-
-            // Send the response to the scheduler
-            sendElevatorResponse();
+public void run() {
+    while (true) {
+        byte[] data = new byte[100];
+        receivePacket = new DatagramPacket(data, data.length);
+        try {
+            receiveSocket.receive(receivePacket);
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.exit(1);
         }
+
+        String receivedString = new String(data, 0, receivePacket.getLength());
+        System.out.println("Elevator " + id + " received request: " + receivedString); 
+
+       
+        String[] messageComponents = receivedString.split(" ");
+        if (messageComponents.length >= 4) {
+            try {
+              
+                this.targetFloor = Integer.parseInt(messageComponents[3].trim());
+            } catch (NumberFormatException e) {
+                System.err.println("Error parsing target floor from message: " + receivedString);
+                continue; 
+            }
+        } else {
+            System.err.println("Received message does not have the expected number of components: " + receivedString);
+            continue;
+        }
+
+        moveToDestination();
+        openAndCloseDoors();
+       
+        sendElevatorStateUpdate();
     }
+}
+
 }

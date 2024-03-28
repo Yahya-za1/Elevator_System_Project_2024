@@ -50,6 +50,8 @@ public class ElevatorSubsystem implements Runnable {
     public void moveToDestination() {
         if (currentFloor != targetFloor) {
             System.out.println("Elevator " + id + " moving from floor " + currentFloor + " to floor " + targetFloor);
+            UpTimer.printElapsedTime();
+
             movingUp = currentFloor < targetFloor;
             state = movingUp ? ElevatorState.MOVING_UP : ElevatorState.MOVING_DOWN;
 

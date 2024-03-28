@@ -1,13 +1,13 @@
-# Elevator System Project - Iteration 2 - README
+# Elevator System Project - Iteration 3 - README
 
 ## File Names
 
 1. `FloorSubsystem.java`: Handles events from the Floor subsystem.
 2. `ElevatorSubsystem.java`: Manages calls and communication for Elevators.
-3. `Scheduler.java`: Serves as a communication channel between Floor and Elevator subsystems.
+3. `SchedulerSubsystem.java`: Serves as a communication channel between Floor and Elevator subsystems.
 4. `Main.java`: Entry point for the program.
 5. `TestElevatorSystem.java`: Test class for validating the system.
-
+6. 'TestSchedulerSubsystem.java': Test class for validating the system.
 
 ## Diagrams
 
@@ -24,8 +24,8 @@ Note: The testFile has also been included in the repository
 
 ## Breakdown of Responsibilities
 
-- Safiullah Rattar: ElevatorSubsystem.java, SchedulerSubsystem.java  
-- Salim Habbal: Main.java, FloorSubsystem.java
-- Tyler Justus: UML Class Diagram, TestInput.txt, README.txt
-- Viraj Patel: State Machine Diagran, TestElevatorSubsystem.java 
-- Yahya Al Khateeb: UML Sequence Diagram, Event.java 
+- Safiullah Rattar: State Machine Diagran, SchedulerSubsystem.java  
+- Salim Habbal: UML Sequence Diagram, Main.java, README.txt
+- Tyler Justus: ElevatorSubsystem.java, TestInput.txt 
+- Viraj Patel: UML Class Diagram, TestElevatorSubsystem.java 
+- Yahya Al Khateeb: Event.java, FloorSubsystem.java, 

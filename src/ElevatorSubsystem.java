@@ -49,15 +49,14 @@ public class ElevatorSubsystem implements Runnable {
      */
     public void moveToDestination() {
         if (currentFloor != targetFloor) {
-            System.out.println("Elevator " + id + " moving from floor " + currentFloor + " to floor " + targetFloor);
-            UpTimer.printElapsedTime();
+            System.out.println("Elevator " + id + " moving from floor " + currentFloor + " to floor " + targetFloor + " [" + UpTimer.getTimeString() + "]");
 
             movingUp = currentFloor < targetFloor;
             state = movingUp ? ElevatorState.MOVING_UP : ElevatorState.MOVING_DOWN;
 
             // Simulate the time it takes to move between floors
             try {
-                Thread.sleep((Math.abs(currentFloor - targetFloor) * 2096 + 10828)/1000); 
+                Thread.sleep((Math.abs(currentFloor - targetFloor) * 2096 + 10828));
             } catch (InterruptedException e) {
                 e.printStackTrace();
                 System.exit(1);
@@ -65,7 +64,7 @@ public class ElevatorSubsystem implements Runnable {
 
             currentFloor = targetFloor;
             state = ElevatorState.IDLE;
-            System.out.println("Elevator " + id + " has arrived at floor " + currentFloor);
+            System.out.println("Elevator " + id + " has arrived at floor " + currentFloor + " [" + UpTimer.getTimeString() + "]");
             sendElevatorStateUpdate();
         }
     }
@@ -74,19 +73,19 @@ public class ElevatorSubsystem implements Runnable {
      * Simulate opening and then closing the elevator doors.
      */
     public void openAndCloseDoors() {
-        System.out.println("Elevator " + id + " doors opening.");
+        System.out.println("Elevator " + id + " doors opening." + " [" + UpTimer.getTimeString() + "]");
         state = ElevatorState.DOORS_OPEN;
         try {
-            Thread.sleep(2000); // Simulate door opening time
+            Thread.sleep(5136); // Simulate door opening time
         } catch (InterruptedException e) {
             e.printStackTrace();
             System.exit(1);
         }
 
-        System.out.println("Elevator " + id + " doors closing.");
+        System.out.println("Elevator " + id + " doors closing." + " [" + UpTimer.getTimeString() + "]");
         state = ElevatorState.DOORS_CLOSED;
         try {
-            Thread.sleep(2000); // Simulate door closing time
+            Thread.sleep(5136); // Simulate door closing time
         } catch (InterruptedException e) {
             e.printStackTrace();
             System.exit(1);

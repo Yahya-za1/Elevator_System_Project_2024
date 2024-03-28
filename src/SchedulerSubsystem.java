@@ -87,10 +87,10 @@ public class SchedulerSubsystem extends Thread {
         // Parsing the floor request
         String[] components = eventString.split(" ");
         int requestFloor = Integer.parseInt(components[1]);
-        boolean goingUp = components[2].equals("UP");
+        boolean goingUp = components[2].equals("Up");
         String direction = goingUp ? "Up" : "Down";
         int destinationFloor = Integer.parseInt(components[3]);
-        String time = components[0]; 
+        String time = UpTimer.getTimeString();
 
         // Select the best elevator for this request
         int selectedElevator = selectElevator(requestFloor, goingUp);

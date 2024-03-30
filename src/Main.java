@@ -1,6 +1,7 @@
 public class Main {
     public static void main(String[] args) {
         int numElevators = 3;
+
         SchedulerSubsystem scheduler = new SchedulerSubsystem(numElevators);
         FloorSubsystem floor = new FloorSubsystem(scheduler,"src/TestInput.txt");
 

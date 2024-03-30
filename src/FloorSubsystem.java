@@ -16,6 +16,7 @@ public class FloorSubsystem implements Runnable {
     private DatagramPacket sendPacket;
     private DatagramSocket sendSocket;
     private String filePath;
+    private UpTimer timer = null;
     public List<Event> events = new ArrayList<Event>(10);
 
     public FloorSubsystem(SchedulerSubsystem scheduler, String path) {
@@ -60,6 +61,11 @@ public class FloorSubsystem implements Runnable {
 
     }
 
+    private long parseTime(String time) {
+        String[] components = time.split("[:.]");
+        return Integer.parseInt(components[0]) * 3600000 + Integer.parseInt(components[1]) * 60000 + Integer.parseInt(components[2]) * 1000 + Integer.parseInt(components[3]);
+    }
+
 
     @Override
     public void run() {
@@ -71,6 +77,21 @@ public class FloorSubsystem implements Runnable {
         try (Scanner scanner = new Scanner(file)) {
             while (scanner.hasNextLine() && events.size()<10) {
                 String line = scanner.nextLine();
+                long eventTime = parseTime(line.split(" ")[0]);
+                long checkTime = eventTime - UpTimer.getElapsedTime();
+
+                if (timer == null) {
+                    timer = new UpTimer(eventTime);
+                }
+
+                if (checkTime > 0) {
+                    try {
+                        Thread.sleep(checkTime); // Wait for event time
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+                }
+
                 byte[] msg = line.getBytes();
 
                 try {

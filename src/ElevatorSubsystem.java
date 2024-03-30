@@ -128,7 +128,7 @@ public void run() {
         if (messageComponents.length >= 4) {
             try {
               
-                this.targetFloor = Integer.parseInt(messageComponents[3].trim());
+                this.targetFloor = Integer.parseInt(messageComponents[1].trim());
             } catch (NumberFormatException e) {
                 System.err.println("Error parsing target floor from message: " + receivedString);
                 continue; 
@@ -140,7 +140,22 @@ public void run() {
 
         moveToDestination();
         openAndCloseDoors();
-       
+
+        if (messageComponents.length >= 4) {
+            try {
+
+                this.targetFloor = Integer.parseInt(messageComponents[3].trim());
+            } catch (NumberFormatException e) {
+                System.err.println("Error parsing target floor from message: " + receivedString);
+                continue;
+            }
+        } else {
+            System.err.println("Received message does not have the expected number of components: " + receivedString);
+            continue;
+        }
+
+        moveToDestination();
+        openAndCloseDoors();
         sendElevatorStateUpdate();
     }
 }

@@ -13,6 +13,14 @@ public class ElevatorSubsystem implements Runnable {
     private boolean stuck = false;
     private boolean doorStuck = false;
 
+    final int timeBetweenFloors = 10000;
+
+    final int doorOCtime = 3000;
+
+    final int boardTime = 5000;
+
+    final int maxPassengers = 5;
+
     public enum ElevatorState {
         IDLE,
         DOORS_OPEN,
@@ -56,9 +64,7 @@ public class ElevatorSubsystem implements Runnable {
             System.out.println("Elevator " + id + " moving from floor " + currentFloor + " to floor " + targetFloor + " [" + Timer.getTimeString() + "]");
             state = ElevatorState.MOVING;
 
-            // Equation for time between floors
             int distance = Math.abs(currentFloor - targetFloor);
-            int timeBetweenFloors = 10828+2096*(distance-1);
             try {
                 Thread.sleep(timeBetweenFloors);
             } catch (InterruptedException e) {
@@ -85,7 +91,7 @@ public class ElevatorSubsystem implements Runnable {
         // Open the doors
         System.out.println("Elevator " + id + " doors opening now" + " [" + Timer.getTimeString() + "]");
         try {
-            Thread.sleep(5136);
+            Thread.sleep(doorOCtime);
         } catch (InterruptedException e) {
             e.printStackTrace();
             System.exit(1);
@@ -95,7 +101,7 @@ public class ElevatorSubsystem implements Runnable {
         // Close the doors
         System.out.println("Elevator " + id + " doors closing now" + " [" + Timer.getTimeString() + "]");
         try {
-            Thread.sleep(5136);
+            Thread.sleep(doorOCtime);
         } catch (InterruptedException e) {
             e.printStackTrace();
             System.exit(1);
@@ -104,7 +110,7 @@ public class ElevatorSubsystem implements Runnable {
         if (doorStuck) {
             System.out.println("Elevator " + id + " doors stuck, retrying close [" + Timer.getTimeString() + "]");
             try {
-                Thread.sleep(5136);
+                Thread.sleep(doorOCtime);
             } catch (InterruptedException e) {
                 e.printStackTrace();
                 System.exit(1);

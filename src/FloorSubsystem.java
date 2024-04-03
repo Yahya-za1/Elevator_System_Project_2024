@@ -16,6 +16,7 @@ public class FloorSubsystem implements Runnable {
     private DatagramPacket sendPacket;
     private DatagramSocket sendSocket;
     private String filePath;
+    private Timer timer = null;
     public List<Event> events = new ArrayList<Event>(10);
 
     public FloorSubsystem(SchedulerSubsystem scheduler, String path) {
@@ -30,36 +31,10 @@ public class FloorSubsystem implements Runnable {
         filePath = path;
     }
 
-    /**
-     * Parse a string representing an event and store it in floorEvents
-     */
-    private Event parseEvent(String eventString) {
-        String[] components = eventString.split(" ");
-
-        LocalTime time = LocalTime.parse(components[0]);
-        int requestFloor = Integer.parseInt(components[1]);
-        String direction = components[2];
-        int destinationFloor = Integer.parseInt(components[3]);
-
-        // Add the event to the floorEvents for the request floor
-        return new Event(time, requestFloor, destinationFloor);
+    private long parseTime(String time) {
+        String[] components = time.split("[:.]");
+        return Integer.parseInt(components[0]) * 3600000 + Integer.parseInt(components[1]) * 60000 + Integer.parseInt(components[2]) * 1000 + Integer.parseInt(components[3]);
     }
-
-    /**
-     * Return the next event and remove it from the queue
-     *
-     * @return event
-     */
-    public Event getEvent(){
-       if(!events.isEmpty()){
-           return events.remove(0);
-       }
-       else{
-           return null;
-       }
-
-    }
-
 
     @Override
     public void run() {
@@ -71,6 +46,22 @@ public class FloorSubsystem implements Runnable {
         try (Scanner scanner = new Scanner(file)) {
             while (scanner.hasNextLine() && events.size()<10) {
                 String line = scanner.nextLine();
+                long eventTime = parseTime(line.split(" ")[0]);
+                long waitTime = eventTime - Timer.getElapsedTime();
+
+                if (timer == null) {
+                    timer = new Timer(eventTime);
+                }
+
+                // Wait for event time
+                if (waitTime > 0) {
+                    try {
+                        Thread.sleep(waitTime);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+                }
+
                 byte[] msg = line.getBytes();
 
                 try {
@@ -86,17 +77,9 @@ public class FloorSubsystem implements Runnable {
                     e.printStackTrace();
                     System.exit(1);
                 }
-
-                try {
-                    Thread.sleep(1000); // Simulate time passing
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
             }
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
-
-        System.out.println("Floor: Finished sending events to scheduler");
     }
 }

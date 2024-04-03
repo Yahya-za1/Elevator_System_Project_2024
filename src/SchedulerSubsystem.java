@@ -13,6 +13,7 @@ public class SchedulerSubsystem extends Thread {
     private Event floorRequest;
     private int elevatorResponse;
     private ArrayList<Queue<Integer>> destinations;
+    private ArrayList<Integer> disabled;
     private ArrayList<Integer> ports;
     private DatagramPacket sendPacket, receivePacket;
     private DatagramSocket sendSocket, receiveSocket;
@@ -28,6 +29,7 @@ public class SchedulerSubsystem extends Thread {
 
     public SchedulerSubsystem(int numElevators) {
         destinations = new ArrayList<>();
+        disabled = new ArrayList<>();
         ports = new ArrayList<>();
 
         int port = 5001;
@@ -45,87 +47,45 @@ public class SchedulerSubsystem extends Thread {
         }
     }
 
-    /**
-     * Send a floor request to the scheduler
-     *
-     * @param request - The request
-     */
-    public synchronized void sendFloorRequest(Event request) {
-        state = SchedulerState.PROCESSING;
-        this.floorRequest = request;
-        System.out.println("FloorSubsystem sent request to Scheduler: " + request.toString());
-        notifyAll(); // Notify the elevator that a new request is available
-    }
-
-    /**
-     * Return response from the elevator subsystem
-     *
-     * @return elevator response
-     */
-    public synchronized int receiveFloorResponse() {
-        while (elevatorResponse == 0) {
-            try {
-                wait(); // Wait for elevator response
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-        }
-        int response = elevatorResponse;
-        elevatorResponse = 0;
-        return response;
-    }
-
-    /**
-     * Send an elevator response to the scheduler
-     *
-     * @param response - The floor the elevator arrived at
-     */
-    public synchronized void sendElevatorResponse(int response) {
-        state = SchedulerState.IDLE;
-        this.elevatorResponse = response;
-        System.out.println("ElevatorSubsystem sent response to Scheduler: Arrived at floor " + response);
-        notifyAll(); // Notify the floor subsystem that a response is available
-    }
-
-    /**
-     * Return request from the floor subsystem
-     *
-     * @return floor request
-     */
-    public synchronized Event receiveElevatorRequest() {
-        while (floorRequest == null) {
-            try {
-                wait(); // Wait for floor request
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-        }
-        Event request = floorRequest;
-        floorRequest = null; // Reset the floor request
-        return request;
-    }
-
     private void handleFloorRequest(String eventString) {
+        System.out.println("Scheduler: Received request from floor [" + eventString + "]");
+
         String[] components = eventString.split(" ");
 
-        LocalTime time = LocalTime.parse(components[0]);
         int requestFloor = Integer.parseInt(components[1]);
         String direction = components[2];
         int destinationFloor = Integer.parseInt(components[3]);
+        int stuck = 0;
+        if (components.length >= 5) {
+            if (components[4].equals("stuck")) {
+                stuck = -2;
+            } else if (components[4].equals("doorStuck")) {
+                stuck = -1;
+            }
+        }
+        String time = Timer.getTimeString();
 
-        // TODO: coordinate the movement of elevators
-        destinations.get(0).add(requestFloor);
-        destinations.get(0).add(destinationFloor);
+        int selectedElevator = selectElevator(requestFloor);
+
+        destinations.get(selectedElevator).add(requestFloor);
+        // Stuck is stored with the destinations
+        // Elevator will get stuck while moving to the destination floor
+        if (stuck != 0) {
+            destinations.get(selectedElevator).add(stuck);
+        }
+        destinations.get(selectedElevator).add(destinationFloor);
 
         String s = Integer.toString(requestFloor);
         byte[] msg = s.getBytes();
 
         try {
-            sendPacket = new DatagramPacket(msg, msg.length, InetAddress.getLocalHost(), ports.get(0));
+            sendPacket = new DatagramPacket(msg, msg.length, InetAddress.getLocalHost(), ports.get(selectedElevator));
         } catch (UnknownHostException e) {
             e.printStackTrace();
             System.exit(1);
         }
+
+        System.out.println("Scheduler: Sending request to Elevator " + selectedElevator + " for floor " + requestFloor + " [" + Timer.getTimeString() + "]");
 
         try {
             sendSocket.send(sendPacket);
@@ -136,7 +96,16 @@ public class SchedulerSubsystem extends Thread {
     }
 
     private void handleElevatorResponse(String response) {
-        int id = Integer.parseInt(response);
+        String[] components = response.split(" ");
+        int id = Integer.parseInt(components[0]);
+
+        // Disable the elevator if it is stuck
+        if (components.length > 1 && components[1].equals("stuck")) {
+            System.out.println("Scheduler: Disabled elevator "+ id +" [" + Timer.getTimeString() + "]");
+            disabled.add(id);
+            reassignDestinations(id);
+            return;
+        }
 
         if (!destinations.get(id).isEmpty()) {
             destinations.get(id).remove();
@@ -146,7 +115,17 @@ public class SchedulerSubsystem extends Thread {
             return;
         }
 
-        String s = Integer.toString(destinations.get(id).peek());
+        // Send stuck to elevator to simulate being stuck
+        String stuckString = "";
+        if (destinations.get(id).peek() == -1) {
+            stuckString = " doorStuck";
+            destinations.get(id).remove();
+        } else if (destinations.get(id).peek() == -2) {
+            stuckString = " stuck";
+            destinations.get(id).remove();
+        }
+
+        String s = Integer.toString(destinations.get(id).peek()) + stuckString;
         byte[] msg = s.getBytes();
 
         try {
@@ -164,12 +143,44 @@ public class SchedulerSubsystem extends Thread {
         }
     }
 
+    private int selectElevator(int requestFloor){
+        int elevator = 0;
+        int requests = -1;
+
+        for (int i = 0; i < destinations.size(); i++){
+            if (requests == -1 || destinations.get(i).size() < requests) {
+                requests = destinations.get(i).size();
+                elevator = i;
+            }
+        }
+
+        return elevator;
+    }
+
+    // Reassign the remaining destination assigned to an elevator
+    private void reassignDestinations(int id) {
+        Queue<Integer> stuckDestinations = destinations.get(id);
+        stuckDestinations.remove(); // This one was already serviced
+
+        // Destinations stores request and destination pairs
+        for (int i = 0; i < stuckDestinations.size(); i+=2) {
+            int elevator = selectElevator(stuckDestinations.peek());
+            // Add request and destination floors to new elevator
+            destinations.get(elevator).add(stuckDestinations.poll());
+            destinations.get(elevator).add(stuckDestinations.poll());
+        }
+    }
+
+    public void closeSockets() {
+        sendSocket.close();
+        receiveSocket.close();
+    }
+
     @Override
     public void run(){
         while(true){
             byte[] data = new byte[100];
             receivePacket = new DatagramPacket(data, data.length);
-            System.out.println("Scheduler: Waiting for Packet.");
 
             // Receive the packet
             try {
@@ -184,12 +195,10 @@ public class SchedulerSubsystem extends Thread {
 
             // Handle floor request
             if (len >= 2 && received.charAt(2) == ':'){
-                System.out.println("Scheduler: Request received.");
                 handleFloorRequest(received);
             }
             // Handle elevator request
             else {
-                System.out.println("Scheduler: Elevator response received.");
                 handleElevatorResponse(received);
             }
         }

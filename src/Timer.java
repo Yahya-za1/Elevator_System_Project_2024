@@ -19,7 +19,7 @@ public class Timer {
         long millis = elapsedMillis % 1000;
 
         // Print the elapsed time in HH:mm:ss.S format
-        System.out.printf("Elapsed Time: %02d:%02d:%02d.%d\n", hours, minutes, seconds, millis);
+        System.out.printf("Total Completion Elapsed Time: %02d:%02d:%02d.%d\n", hours, minutes, seconds, millis);
     }
 
     public static long getElapsedTime() {

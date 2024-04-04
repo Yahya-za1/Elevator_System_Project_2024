@@ -1,6 +1,6 @@
 public class Timer {
     private static long startTimeMillis;
-    private final long initialTimeMillis;
+    private static long initialTimeMillis;
 
     public Timer(long initialTimeMillis) {
         // Calculate the initial time in milliseconds from the given hours, minutes, and seconds
@@ -11,7 +11,7 @@ public class Timer {
 
     public static void printElapsedTime() {
         // Calculate elapsed time in milliseconds since the timer started
-        long elapsedMillis = System.currentTimeMillis() - startTimeMillis;
+        long elapsedMillis = (System.currentTimeMillis() - startTimeMillis) - initialTimeMillis;
         // Convert milliseconds to hours, minutes, seconds, and milliseconds
         long hours = (elapsedMillis / 3600000) % 24;
         long minutes = (elapsedMillis / 60000) % 60;

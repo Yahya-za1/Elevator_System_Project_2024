@@ -10,6 +10,7 @@ public class ElevatorSubsystem implements Runnable {
     private SchedulerSubsystem scheduler;
     private int currentFloor;
     private int targetFloor;
+    private static int moves;
     private boolean stuck = false;
     private boolean doorStuck = false;
 
@@ -63,6 +64,7 @@ public class ElevatorSubsystem implements Runnable {
         if (currentFloor != targetFloor) {
             System.out.println("Elevator " + id + " moving from floor " + currentFloor + " to floor " + targetFloor + " [" + Timer.getTimeString() + "]");
             state = ElevatorState.MOVING;
+            moves = moves + 1;
 
             int distance = Math.abs(currentFloor - targetFloor);
             try {
@@ -163,6 +165,10 @@ public class ElevatorSubsystem implements Runnable {
     public void closeSockets() {
         sendSocket.close();
         receiveSocket.close();
+    }
+
+    public static void printMoves(){
+        System.out.println("Total Number of Movements: " + moves);
     }
 
     @Override

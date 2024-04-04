@@ -81,6 +81,5 @@ public class FloorSubsystem implements Runnable {
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
-        Timer.printElapsedTime();
     }
 }

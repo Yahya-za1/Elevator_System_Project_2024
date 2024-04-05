@@ -26,7 +26,7 @@ public class TestElevatorSubsystem {
     public void testMoveToDestination() {
         // Create an ElevatorSubsystem instance
         SchedulerSubsystem scheduler = new SchedulerSubsystem(1);
-        ElevatorSubsystem elevator = new ElevatorSubsystem(scheduler, 0, 5001);
+        ElevatorSubsystem elevator = new ElevatorSubsystem(0, 5001);
 
         // Set current floor and target floor
         elevator.setCurrentFloor(3);
@@ -46,7 +46,7 @@ public class TestElevatorSubsystem {
     public void testElevatorInitialState() {
         // Create an ElevatorSubsystem instance
         SchedulerSubsystem scheduler = new SchedulerSubsystem(1);
-        ElevatorSubsystem elevator = new ElevatorSubsystem(scheduler, 0, 5001);
+        ElevatorSubsystem elevator = new ElevatorSubsystem(0, 5001);
 
         // Check initial state
         assertEquals(ElevatorSubsystem.ElevatorState.IDLE, elevator.getElevatorState());

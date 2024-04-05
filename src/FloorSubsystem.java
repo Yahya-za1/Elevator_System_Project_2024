@@ -12,15 +12,13 @@ import java.time.LocalTime;
  * It is responsible for reading the input
  */
 public class FloorSubsystem implements Runnable {
-    private SchedulerSubsystem scheduler;
     private DatagramPacket sendPacket;
     private DatagramSocket sendSocket;
     private String filePath;
-    private UpTimer timer = null;
+    private Timer timer = null;
     public List<Event> events = new ArrayList<Event>(10);
 
-    public FloorSubsystem(SchedulerSubsystem scheduler, String path) {
-        this.scheduler = scheduler;
+    public FloorSubsystem(String path) {
         try {
             sendSocket = new DatagramSocket();
         } catch (SocketException se) {
@@ -32,40 +30,37 @@ public class FloorSubsystem implements Runnable {
     }
 
     /**
-     * Parse a string representing an event and store it in floorEvents
-     */
-    private Event parseEvent(String eventString) {
-        String[] components = eventString.split(" ");
-
-        LocalTime time = LocalTime.parse(components[0]);
-        int requestFloor = Integer.parseInt(components[1]);
-        String direction = components[2];
-        int destinationFloor = Integer.parseInt(components[3]);
-
-        // Add the event to the floorEvents for the request floor
-        return new Event(time, requestFloor, destinationFloor);
-    }
-
-    /**
-     * Return the next event and remove it from the queue
+     * Convert a time string to a long.
      *
-     * @return event
+     * @param time String representation of the time.
+     * @return The time in milliseconds
      */
-    public Event getEvent(){
-       if(!events.isEmpty()){
-           return events.remove(0);
-       }
-       else{
-           return null;
-       }
-
-    }
-
     private long parseTime(String time) {
         String[] components = time.split("[:.]");
         return Integer.parseInt(components[0]) * 3600000 + Integer.parseInt(components[1]) * 60000 + Integer.parseInt(components[2]) * 1000 + Integer.parseInt(components[3]);
     }
 
+    /**
+     * Send done signal to the scheduler.
+     */
+    private void sendDone() {
+        String s = "floorDone";
+        byte[] msg = s.getBytes();
+
+        try {
+            sendPacket = new DatagramPacket(msg, msg.length, InetAddress.getLocalHost(), 5000);
+        } catch (UnknownHostException e) {
+            e.printStackTrace();
+            System.exit(1);
+        }
+
+        try {
+            sendSocket.send(sendPacket);
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.exit(1);
+        }
+    }
 
     @Override
     public void run() {
@@ -77,22 +72,42 @@ public class FloorSubsystem implements Runnable {
         try (Scanner scanner = new Scanner(file)) {
             while (scanner.hasNextLine() && events.size()<10) {
                 String line = scanner.nextLine();
+                byte[] msg;
                 long eventTime = parseTime(line.split(" ")[0]);
-                long checkTime = eventTime - UpTimer.getElapsedTime();
 
+                // Initialize timer with first event time
                 if (timer == null) {
-                    timer = new UpTimer(eventTime);
+                    timer = new Timer(eventTime);
+                    String s = "timer " + Long.toString(eventTime);
+                    msg = s.getBytes();
+
+                    // Send the initial time to the scheduler
+                    try {
+                        sendPacket = new DatagramPacket(msg, msg.length, InetAddress.getLocalHost(), 5000);
+                    } catch (UnknownHostException e) {
+                        e.printStackTrace();
+                        System.exit(1);
+                    }
+
+                    try {
+                        sendSocket.send(sendPacket);
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                        System.exit(1);
+                    }
                 }
 
-                if (checkTime > 0) {
+                long waitTime = eventTime - timer.getElapsedTime();
+                // Wait for event time
+                if (waitTime > 0) {
                     try {
-                        Thread.sleep(checkTime); // Wait for event time
+                        Thread.sleep(waitTime);
                     } catch (InterruptedException e) {
                         e.printStackTrace();
                     }
                 }
 
-                byte[] msg = line.getBytes();
+                msg = line.getBytes();
 
                 try {
                     sendPacket = new DatagramPacket(msg, msg.length, InetAddress.getLocalHost(), 5000);
@@ -107,17 +122,17 @@ public class FloorSubsystem implements Runnable {
                     e.printStackTrace();
                     System.exit(1);
                 }
-
-                try {
-                    Thread.sleep(1000); // Simulate time passing
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
             }
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
 
-        System.out.println("Floor: Finished sending events to scheduler");
+        sendDone();
+    }
+
+    public static void main(String[] args) {
+        FloorSubsystem floor = new FloorSubsystem("src/TestInput.txt");
+        Thread floorThread = new Thread(floor);
+        floorThread.start();
     }
 }

@@ -7,10 +7,12 @@ import java.net.*;
 public class ElevatorSubsystem implements Runnable {
     private int id;
     private int port;
-    private SchedulerSubsystem scheduler;
     private int currentFloor;
     private int targetFloor;
-    private static int moves;
+    private int boarding;
+    private int exiting;
+    private Timer timer;
+    private int moves = 0;
     private boolean stuck = false;
     private boolean doorStuck = false;
 
@@ -19,8 +21,7 @@ public class ElevatorSubsystem implements Runnable {
     final int doorOCtime = 3000;
 
     final int boardTime = 5000;
-
-    final int maxPassengers = 5;
+    final int transientFaultTime = 20000;
 
     public enum ElevatorState {
         IDLE,
@@ -40,8 +41,7 @@ public class ElevatorSubsystem implements Runnable {
     public void setTargetFloor(int targetFloor) { this.targetFloor = targetFloor; }
     public ElevatorState getElevatorState() { return state; }
 
-    public ElevatorSubsystem(SchedulerSubsystem scheduler, int id, int port) {
-        this.scheduler = scheduler;
+    public ElevatorSubsystem(int id, int port) {
         this.id = id;
         this.port = port;
         currentFloor = 1;
@@ -58,50 +58,46 @@ public class ElevatorSubsystem implements Runnable {
     }
 
     /**
-     * Move the elevator to the target floor
+     * Move the elevator to the target floor.
+     *
+     * @return 0 if the elevator reaches the destination successfully, 1 otherwise (hard fault).
      */
     public int moveToDestination() {
         if (currentFloor != targetFloor) {
-            System.out.println("Elevator " + id + " moving from floor " + currentFloor + " to floor " + targetFloor + " [" + Timer.getTimeString() + "]");
+            System.out.println("Elevator " + id + " moving from floor " + currentFloor + " to floor " + targetFloor + " [" + timer.getTimeString() + "]");
             state = ElevatorState.MOVING;
             moves = moves + 1;
 
+            int direction = Integer.signum(targetFloor - currentFloor);
             int distance = Math.abs(currentFloor - targetFloor);
-            try {
-                Thread.sleep(timeBetweenFloors);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-                System.exit(1);
+            for (int i = 0; i < distance; i++) {
+                try {
+                    Thread.sleep(timeBetweenFloors);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                    System.exit(1);
+                }
+
+                currentFloor += direction;
+
+                System.out.println("Elevator " + id + " has arrived at floor " + currentFloor + " [" + timer.getTimeString() + "]");
             }
 
             if (stuck) {
-                System.out.println("Elevator " + id + " Stuck [" + Timer.getTimeString() + "]");
+                System.out.println("Elevator " + id + " Stuck [" + timer.getTimeString() + "]");
                 sendStuckResponse();
                 return 1;
             }
-
-            currentFloor = targetFloor;
-            System.out.println("Elevator " + id + " has arrived at floor " + currentFloor + " [" + Timer.getTimeString() + "]");
         }
         return 0;
     }
 
     /**
-     * Open and close the doors
+     * Open and close the doors.
      */
     public void openDoors() {
         // Open the doors
-        System.out.println("Elevator " + id + " doors opening now" + " [" + Timer.getTimeString() + "]");
-        try {
-            Thread.sleep(doorOCtime);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-            System.exit(1);
-        }
-        state = ElevatorState.DOORS_OPEN;
-
-        // Close the doors
-        System.out.println("Elevator " + id + " doors closing now" + " [" + Timer.getTimeString() + "]");
+        System.out.println("Elevator " + id + " doors opening now" + " [" + timer.getTimeString() + "]");
         try {
             Thread.sleep(doorOCtime);
         } catch (InterruptedException e) {
@@ -110,22 +106,57 @@ public class ElevatorSubsystem implements Runnable {
         }
 
         if (doorStuck) {
-            System.out.println("Elevator " + id + " doors stuck, retrying close [" + Timer.getTimeString() + "]");
+            System.out.println("Elevator " + id + " doors stuck, retrying to open door will take 20 seconds [" + timer.getTimeString() + "]");
             try {
-                Thread.sleep(doorOCtime);
+                Thread.sleep(transientFaultTime);
             } catch (InterruptedException e) {
                 e.printStackTrace();
                 System.exit(1);
             }
             doorStuck = false;
         }
+        state = ElevatorState.DOORS_OPEN;
 
-        System.out.println("Elevator " + id + " doors closed [" + Timer.getTimeString() + "]");
+        // Wait for passengers to exit
+        if (exiting > 0) {
+            System.out.println("Elevator " + id + " waiting for " + exiting + " passengers to exit" + " [" + timer.getTimeString() + "]");
+            try {
+                Thread.sleep(boardTime*exiting);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+                System.exit(1);
+            }
+        }
+
+        // Wait for passengers to board
+        if (boarding > 0) {
+            System.out.println("Elevator " + id + " waiting for " + boarding + " passengers to board" + " [" + timer.getTimeString() + "]");
+            try {
+                Thread.sleep(boardTime*boarding);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+                System.exit(1);
+            }
+        }
+
+        // Close the doors
+        System.out.println("Elevator " + id + " doors closing now" + " [" + timer.getTimeString() + "]");
+        try {
+            Thread.sleep(doorOCtime);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+            System.exit(1);
+        }
+
+        System.out.println("Elevator " + id + " doors closed [" + timer.getTimeString() + "]");
         state = ElevatorState.DOORS_CLOSED;
     }
 
+    /**
+     * Send response to the scheduler indicating the elevator had a hard fault.
+     */
     public void sendStuckResponse() {
-        String s = Integer.toString(id) + " stuck";
+        String s = Integer.toString(id) + " stuck " + moves;
         byte[] msg = s.getBytes();
 
         try {
@@ -143,6 +174,9 @@ public class ElevatorSubsystem implements Runnable {
         }
     }
 
+    /**
+     * Send a response indicating successful completion of the request to the scheduler.
+     */
     public void sendElevatorResponse() {
         String s = Integer.toString(id);
         byte[] msg = s.getBytes();
@@ -162,13 +196,34 @@ public class ElevatorSubsystem implements Runnable {
         }
     }
 
+    /**
+     * Close the send and receive sockets
+     */
     public void closeSockets() {
         sendSocket.close();
         receiveSocket.close();
     }
 
-    public static void printMoves(){
-        System.out.println("Total Number of Movements: " + moves);
+    /**
+     * Send the total number of moves that the elevator has taken to the scheduler.
+     */
+    private void sendMoves() {
+        String s = Integer.toString(moves);
+        byte[] msg = s.getBytes();
+
+        try {
+            sendPacket = new DatagramPacket(msg, msg.length, InetAddress.getLocalHost(), 5000);
+        } catch (UnknownHostException e) {
+            e.printStackTrace();
+            System.exit(1);
+        }
+
+        try {
+            sendSocket.send(sendPacket);
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.exit(1);
+        }
     }
 
     @Override
@@ -187,19 +242,34 @@ public class ElevatorSubsystem implements Runnable {
 
             int len = receivePacket.getLength();
             String received = new String(data, 0, len);
+
+            // Check for done signal
+            if (received.equals("done")) {
+                sendMoves();
+                return;
+            }
+
+            // Initialize timer
+            if (received.contains("timer")) {
+                timer = new Timer(Long.parseLong(received.split(" ")[1]));
+                continue;
+            }
+
             String[] components = received.split(" ");
             targetFloor = Integer.parseInt(components[0]);
+            boarding = Integer.parseInt(components[1]);
+            exiting = Integer.parseInt(components[2]);
 
             // Check for stuck in request
-            if (components.length >= 2) {
-                if (components[1].equals("doorStuck")) {
+            if (components.length >= 4) {
+                if (components[3].equals("doorStuck")) {
                     doorStuck = true;
-                } else if (components[1].equals("stuck")) {
+                } else if (components[3].equals("stuck")) {
                     stuck = true;
                 }
             }
 
-            System.out.println("Elevator " + id + " Received request for floor " + targetFloor + " [" + Timer.getTimeString() + "]");
+            System.out.println("Elevator " + id + " Received request for floor " + targetFloor + " [" + timer.getTimeString() + "]");
 
             // Move to the request floor
             if (moveToDestination() == 1) {
@@ -211,6 +281,17 @@ public class ElevatorSubsystem implements Runnable {
 
             // Send the response to the scheduler
             sendElevatorResponse();
+        }
+    }
+
+    public static void main(String[] args) {
+        int numElevators = 4;
+
+        int port = 5001;
+        for (int i = 0; i < numElevators; i++) {
+            ElevatorSubsystem elevator = new ElevatorSubsystem(i, port++);
+            Thread elevatorThread = new Thread(elevator);
+            elevatorThread.start();
         }
     }
 }

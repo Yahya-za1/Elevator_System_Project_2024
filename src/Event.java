@@ -1,23 +1,37 @@
 import java.time.LocalTime;
 
 /**
- * The inputted events are stored as Event
+ * An event represents an elevator arriving at a floor and the passengers boarding/exiting
  */
 public class Event {
 
-    LocalTime time;
-    int requestFloor;
-    int destinationFloor;
+    int boarding;
+    int exiting;
+    int total;
 
-    public Event(LocalTime time, int requestFloor, int destinationFloor){
-        this.time = time;
-        this.requestFloor = requestFloor;
-        this.destinationFloor = destinationFloor;
+    public Event(int boarding, int exiting, int total){
+        this.boarding = boarding;
+        this.exiting = exiting;
+        this.total = total;
     }
 
-    public String toString(){
-        return "Time: " + this.time.toString() + ", Request Floor: " + this.requestFloor + ", Destination Floor: " + destinationFloor;
+    public void boardPassenger() {
+        this.boarding++;
+        this.total++;
     }
 
+    public void exitPassenger() {
+        this.exiting++;
+        this.total--;
+    }
 
+    public void setTotal(int total) {
+        this.total = total;
+    }
+
+    public int getBoarding() { return boarding; }
+    public int getExiting() { return exiting; }
+    public int getTotal() {
+        return total;
+    }
 }

@@ -1,12 +1,12 @@
 public class Main {
     public static void main(String[] args) {
-        int numElevators = 3;
+        int numElevators = 4;
         SchedulerSubsystem scheduler = new SchedulerSubsystem(numElevators);
-        FloorSubsystem floor = new FloorSubsystem(scheduler,"src/TestInput.txt");
+        FloorSubsystem floor = new FloorSubsystem("src/TestInput.txt");
 
         int port = 5001;
         for (int i = 0; i < numElevators; i++) {
-            ElevatorSubsystem elevator = new ElevatorSubsystem(scheduler, i, port++);
+            ElevatorSubsystem elevator = new ElevatorSubsystem(i, port++);
             Thread elevatorThread = new Thread(elevator);
             elevatorThread.start();
         }

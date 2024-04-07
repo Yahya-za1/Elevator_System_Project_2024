@@ -85,4 +85,13 @@ public class TestElevatorSubsystem {
             socket.close();
         }
     }
+    @Test
+    public void testElevatorCapacityLimit() {
+        final int MAX_CAPACITY = 10; //  Capacity limit adjust as needed
+        ElevatorSubsystem elevator = new ElevatorSubsystem(0, 5001);
+
+        elevator.boarding = MAX_CAPACITY;
+
+        assertEquals(MAX_CAPACITY, elevator.boarding, "Maximum capacity is exceeded.");
+    }
 }

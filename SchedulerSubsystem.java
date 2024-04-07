@@ -215,7 +215,8 @@ public class SchedulerSubsystem extends Thread {
 
         int boarding = passengers.get(id).get(0).getBoarding();
         int exiting = passengers.get(id).get(0).getExiting();
-        String s = Integer.toString(destinations.get(id).get(0)) + " " + boarding + " " + exiting + " " + stuckString;
+        int totality = passengers.get(id).get(0).getTotal();
+        String s = Integer.toString(destinations.get(id).get(0)) + " " + boarding + " " + exiting + " " + stuckString + " "+totality;
         byte[] msg = s.getBytes();
 
         System.out.println("Scheduler: Sending request to Elevator " + id + " for floor " + destinations.get(id).get(0) + " [" + timer.getTimeString() + "]");

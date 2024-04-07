@@ -12,6 +12,7 @@ public class ElevatorSubsystem implements Runnable {
     private int targetFloor;
     private int boarding;
     private int exiting;
+private int totality;
     private Timer timer;
     private int moves = 0;
     private boolean stuck = false;
@@ -264,6 +265,7 @@ public class ElevatorSubsystem implements Runnable {
 
             // Check for stuck in request
             if (components.length >= 4) {
+                totality = Integer.parseInt(components[4]);
                 if (components[3].equals("doorStuck")) {
                     doorStuck = true;
                 } else if (components[3].equals("stuck")) {
@@ -288,7 +290,7 @@ public class ElevatorSubsystem implements Runnable {
 
         public void updateView()
     {
-        String message = id + "," + currentFloor + "," + targetFloor+","+state;
+        String message = id + "," + currentFloor + "," + targetFloor+","+state+","+(stuck?" ELEVATOR STUCK" : (doorStuck?" DOORS STUCK" : " NEGATIVE"))+","+totality;
         byte[] msg = message.getBytes();
 
         try {

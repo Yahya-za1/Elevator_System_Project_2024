@@ -131,7 +131,7 @@ public class FloorSubsystem implements Runnable {
     }
 
     public static void main(String[] args) {
-        FloorSubsystem floor = new FloorSubsystem("src/TestInput.txt");
+        FloorSubsystem floor = new FloorSubsystem("TestInput.txt");
         Thread floorThread = new Thread(floor);
         floorThread.start();
     }

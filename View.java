@@ -44,7 +44,7 @@ public class View {
 
         }
 
-        frame.setSize(600,200);
+        frame.setSize(700,250);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setVisible(true);
     }
@@ -67,7 +67,7 @@ public class View {
             String data[] = str.split(",");
             int i = Integer.parseInt(data[0]);
 
-            info[i].setText("\nCapacity: 5\t\nCurrent Floor:"+data[1]+"\nTarget Floor:"+data[2]+"\n\nSTATUS:"+data[3]+"\n\nFAULTS: NEGATIVE");
+            info[i].setText("\nCapacity: 5\nNumber of Passengers: "+data[5]+"\nCurrent Floor:"+data[1]+"\nTarget Floor:"+data[2]+"\n\nSTATUS:"+data[3]+"\n\nFAULTS:"+data[4]);
         }
     }
 

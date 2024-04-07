@@ -87,7 +87,7 @@ public class TestElevatorSubsystem {
     }
     @Test
     public void testElevatorCapacityLimit() {
-        final int MAX_CAPACITY = 10; //  Capacity limit adjust as needed
+        final int MAX_CAPACITY = 10; //  Capacity limit adjust as needed.
         ElevatorSubsystem elevator = new ElevatorSubsystem(0, 5001);
 
         elevator.boarding = MAX_CAPACITY;

@@ -22,7 +22,6 @@ public class Event {
 
     public void exitPassenger() {
         this.exiting++;
-        this.total--;
     }
 
     public void setTotal(int total) {

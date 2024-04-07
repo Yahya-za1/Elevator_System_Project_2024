@@ -50,6 +50,7 @@ public class SchedulerSubsystem extends Thread {
             se.printStackTrace();
             System.exit(1);
         }
+        updateView(numElevators);
     }
 
     /**
@@ -214,7 +215,8 @@ public class SchedulerSubsystem extends Thread {
 
         int boarding = passengers.get(id).get(0).getBoarding();
         int exiting = passengers.get(id).get(0).getExiting();
-        String s = Integer.toString(destinations.get(id).get(0)) + " " + boarding + " " + exiting + " " + stuckString;
+        int totality = passengers.get(id).get(0).getTotal();
+        String s = Integer.toString(destinations.get(id).get(0)) + " " + boarding + " " + exiting + " " + stuckString + " "+totality;
         byte[] msg = s.getBytes();
 
         System.out.println("Scheduler: Sending request to Elevator " + id + " for floor " + destinations.get(id).get(0) + " [" + timer.getTimeString() + "]");
@@ -426,6 +428,19 @@ public class SchedulerSubsystem extends Thread {
         }
     }
 
+    public void updateView(int num)
+    {
+        String message = num+"";
+        byte[] msg = message.getBytes();
+
+        try {
+            sendPacket = new DatagramPacket(msg, msg.length, InetAddress.getLocalHost(), 4999); // View's port
+            sendSocket.send(sendPacket);
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.exit(1);
+        }
+    }
     public static void main(String[] args) {
         int numElevators = 4;
         SchedulerSubsystem scheduler = new SchedulerSubsystem(numElevators);

@@ -10,7 +10,7 @@ public class ElevatorSubsystem implements Runnable {
     private int port;
     private int currentFloor;
     private int targetFloor;
-    private int boarding;
+    public int boarding;
     private int exiting;
     private Timer timer;
     private int moves = 0;

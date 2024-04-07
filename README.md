@@ -17,8 +17,10 @@
 
 ## Test Instructions
 
-1. Run the program with a test input file: `TestInput.txt`
-2. Validate that the communication between Floor and Elevator subsystems works as expected.
+1. Run View.java
+2. Run SchedulerSubsystem.java
+3. Run ElevatorSubsystem.java
+4. Run FloorSubSystem.java
 
 Note: The testFile has also been included in the repository
 

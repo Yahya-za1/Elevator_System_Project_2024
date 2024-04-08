@@ -12,6 +12,7 @@ public class ElevatorSubsystem implements Runnable {
     private int targetFloor;
     public int boarding;
     private int exiting;
+private int totality;
     private Timer timer;
     private int moves = 0;
     private boolean stuck = false;
@@ -56,6 +57,7 @@ public class ElevatorSubsystem implements Runnable {
             se.printStackTrace();
             System.exit(1);
         }
+        updateView();
     }
 
     /**
@@ -68,7 +70,7 @@ public class ElevatorSubsystem implements Runnable {
             System.out.println("Elevator " + id + " moving from floor " + currentFloor + " to floor " + targetFloor + " [" + timer.getTimeString() + "]");
             state = ElevatorState.MOVING;
             moves = moves + 1;
-
+            updateView();
             int direction = Integer.signum(targetFloor - currentFloor);
             int distance = Math.abs(currentFloor - targetFloor);
             for (int i = 0; i < distance; i++) {
@@ -105,7 +107,6 @@ public class ElevatorSubsystem implements Runnable {
             e.printStackTrace();
             System.exit(1);
         }
-
         if (doorStuck) {
             System.out.println("Elevator " + id + " doors stuck, retrying to open door will take 20 seconds [" + timer.getTimeString() + "]");
             try {
@@ -117,7 +118,7 @@ public class ElevatorSubsystem implements Runnable {
             doorStuck = false;
         }
         state = ElevatorState.DOORS_OPEN;
-
+        updateView();
         // Wait for passengers to exit
         if (exiting > 0) {
             System.out.println("Elevator " + id + " waiting for " + exiting + " passengers to exit" + " [" + timer.getTimeString() + "]");
@@ -151,6 +152,7 @@ public class ElevatorSubsystem implements Runnable {
 
         System.out.println("Elevator " + id + " doors closed [" + timer.getTimeString() + "]");
         state = ElevatorState.DOORS_CLOSED;
+        updateView();
     }
 
     /**
@@ -263,6 +265,7 @@ public class ElevatorSubsystem implements Runnable {
 
             // Check for stuck in request
             if (components.length >= 4) {
+                totality = Integer.parseInt(components[4]);
                 if (components[3].equals("doorStuck")) {
                     doorStuck = true;
                 } else if (components[3].equals("stuck")) {
@@ -279,9 +282,23 @@ public class ElevatorSubsystem implements Runnable {
             }
             openDoors();
             state = ElevatorState.IDLE;
-
+            updateView();
             // Send the response to the scheduler
             sendElevatorResponse();
+        }
+    }
+
+        public void updateView()
+    {
+        String message = id + "," + currentFloor + "," + targetFloor+","+state+","+(stuck?" ELEVATOR STUCK" : (doorStuck?" DOORS STUCK" : " NEGATIVE"))+","+totality;
+        byte[] msg = message.getBytes();
+
+        try {
+            sendPacket = new DatagramPacket(msg, msg.length, InetAddress.getLocalHost(), 4999); // View's port
+            sendSocket.send(sendPacket);
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.exit(1);
         }
     }
 

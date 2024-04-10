@@ -235,6 +235,10 @@ public class SchedulerSubsystem extends Thread {
         }
     }
 
+    public int getSelectedElevator(int req, int des, int fault)
+    {
+        return selectElevator(req, des, fault);
+    }
     /**
      * Assigns the request and destination floors to an elevator.
      *

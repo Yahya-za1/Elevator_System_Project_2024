@@ -1,4 +1,5 @@
 import javax.swing.*;
+import javax.swing.text.StyleConstants;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.IOException;
@@ -68,6 +69,14 @@ public class View {
             int i = Integer.parseInt(data[0]);
 
             info[i].setText("\nCapacity: 5\nNumber of Passengers: "+data[5]+"\nCurrent Floor:"+data[1]+"\nTarget Floor:"+data[2]+"\n\nSTATUS:"+data[3]+"\n\nFAULTS:"+data[4]);
+            if(data[4].equalsIgnoreCase(" DOORS STUCK")) {
+                info[i].setBackground(Color.ORANGE);
+            }
+            else if (data[4].equalsIgnoreCase(" ELEVATOR STUCK")) {
+                info[i].setBackground(Color.RED);
+            }
+            else
+                info[i].setBackground(Color.WHITE);
         }
     }
 

@@ -229,6 +229,11 @@ private int totality;
         }
     }
 
+    public void setupTimer()
+    {
+        timer = new Timer(System.currentTimeMillis());
+    }
+
     @Override
     public void run() {
         while (true) {

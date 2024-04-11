@@ -12,7 +12,7 @@ public class ElevatorSubsystem implements Runnable {
     private int targetFloor;
     public int boarding;
     private int exiting;
-private int totality;
+    private int totality;
     private Timer timer;
     private int moves = 0;
     private boolean stuck = false;
@@ -42,7 +42,11 @@ private int totality;
     public void setCurrentFloor(int currentFloor) { this.currentFloor = currentFloor; }
     public void setTargetFloor(int targetFloor) { this.targetFloor = targetFloor; }
     public ElevatorState getElevatorState() { return state; }
-
+    //setter and getter for doorStuck and stuck
+    public void setDoorStuck(boolean doorStuck) { this.doorStuck = doorStuck; }
+    public boolean getDoorStuck() { return doorStuck; }
+    public void setStuck(boolean stuck) { this.stuck = stuck; }
+    public boolean getStuck() { return stuck; }
     public ElevatorSubsystem(int id, int port) {
         this.id = id;
         this.port = port;
